@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나에게 맞는 발로란트 요원 찾기</title>
+<style>
+:root{--bg:#101318;--panel:#1b2029;--muted:#aab2c0;--red:#ff4655;--line:#343c49}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#29202a 0,#101318 42%);color:#f5f6f8;font-family:system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;min-height:100vh}
+main{width:min(720px,100%);margin:auto;padding:24px 18px 48px}.brand{font-weight:900;letter-spacing:2px;color:var(--red);font-size:13px;margin:8px 0 26px}
+.panel{background:rgba(27,32,41,.96);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,5vw,34px);box-shadow:0 18px 60px #0005}
+h1{font-size:clamp(27px,6vw,42px);line-height:1.15;margin:0 0 14px}h2{font-size:24px;line-height:1.35;margin:14px 0 22px}
+p{color:var(--muted);line-height:1.65}.eyebrow{color:var(--red);font-weight:800;font-size:13px;letter-spacing:1px}
+button{font:inherit;cursor:pointer}.primary{background:var(--red);color:white;border:0;border-radius:12px;padding:15px 22px;font-weight:850;width:100%;margin-top:20px}
+.option{display:block;width:100%;text-align:left;background:#242b36;border:1px solid #3a4351;color:#f5f6f8;border-radius:12px;padding:15px 16px;margin:10px 0;transition:.15s}
+.option:focus,.option:hover{border-color:var(--red)}.option.selected{background:#40252c;border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.progress{height:7px;background:#343b47;border-radius:9px;overflow:hidden;margin:12px 0 22px}.bar{height:100%;background:var(--red);width:0;transition:width .2s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:10px}.secondary{flex:1;background:#29313d;border:1px solid #46505e;color:#fff;border-radius:12px;padding:13px}.primary.next{flex:2}
+.resultname{font-size:clamp(38px,9vw,58px);font-weight:950;color:var(--red);margin:8px 0}
+.tag{display:inline-block;background:#303744;border-radius:30px;padding:7px 11px;margin:4px;color:#dfe4eb;font-size:13px}
+.hidden{display:none}.small{font-size:12px;color:#8993a2}.resultbox{border-left:3px solid var(--red);padding-left:15px;margin:20px 0}
+footer{text-align:center;color:#737e8c;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">VALORANT · AGENT PERSONALITY TEST</div>
+<section class="panel" id="intro">
+<div class="eyebrow">20 QUESTIONS</div>
+<h1>나에게 맞는<br>발로란트 요원은?</h1>
+<p>플레이 스타일을 바탕으로 나와 잘 맞는 발로란트 요원을 찾아보세요. 정답은 없으니 평소 플레이에 가장 가까운 선택지를 골라주세요.</p>
+<div><span class="tag">20문제</span><span class="tag">약 3~5분</span><span class="tag">모바일·PC 지원</span></div>
+<button class="primary" onclick="start()">테스트 시작하기</button>
+</section>
+<section class="panel hidden" id="quiz">
+<div class="meta"><span id="counter">QUESTION 1 / 20</span><span id="pct">5%</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="eyebrow">PLAY STYLE</div>
+<h2 id="question"></h2>
+<div id="options"></div>
+<div class="actions">
+<button class="secondary" id="prev" onclick="move(-1)">이전</button>
+<button class="primary next" id="next" onclick="move(1)" disabled>다음 문제</button>
+</div>
+</section>
+<section class="panel hidden" id="result">
+<div class="eyebrow">YOUR AGENT</div>
+<p>당신과 가장 잘 맞는 요원은</p>
+<div class="resultname" id="agent"></div>
+<h2 id="tagline"></h2>
+<div id="description"></div>
+<div id="traits"></div>
+<button class="primary" onclick="share()">결과 공유하기</button>
+<button class="secondary" style="width:100%;margin-top:10px" onclick="restart()">다시 테스트하기</button>
+<p class="small">이 테스트는 재미를 위한 성향 분석이며 실제 게임 실력을 평가하지 않습니다.</p>
+</section>
+<footer>비공식 팬메이드 성향 테스트 · VALORANT는 Riot Games의 상표입니다.</footer>
+</main>
+<script>
+const questions = [
+["라운드가 시작되면 가장 먼저 무엇을 하고 싶어?",["먼저 진입해서 공간 확보","팀 뒤에서 안전하게 지원","유리한 위치를 잡고 대기","정보를 모으고 상황을 설계"]],
+["교전이 시작됐을 때 나의 행동은?",["빠르게 돌진한다","팀원과 함께 각을 맞춘다","엄폐물을 활용해 침착하게 싸운다","상대 움직임을 읽고 변수를 만든다"]],
+["팀에서 가장 맡고 싶은 역할은?",["전장을 통제한다","팀의 선봉에서 길을 연다","팀원을 보호하고 지원한다","정보를 수집하고 전략을 세운다"]],
+["적이 예상하지 못한 곳에 나타났다면?",["바로 맞서 싸운다","안전한 위치로 이동한다","팀원에게 알리고 함께 대응한다","기습할 기회를 찾는다"]],
+["가장 재미있는 플레이는?",["에이스와 멀티킬","완벽한 팀 플레이","상대의 공격을 막아내기","기발한 전략으로 라운드 승리"]],
+["선호하는 무기 플레이는?",["라이플 정면 승부","상황에 따라 다양하게","저격총으로 정확하게","근거리에서 빠르게 교전"]],
+["혼자 남아 클러치 상황이 되었다면?",["예상 밖 전략을 쓴다","상대와 정면으로 승부한다","시간을 활용해 침착하게 움직인다","상대 위치를 파악하고 빈틈을 노린다"]],
+["궁극기를 사용할 때 가장 중요한 것은?",["직접 킬을 만들어낸다","팀이 사이트에 진입하도록 돕는다","팀을 위험에서 구한다","상대의 움직임을 제한한다"]],
+["공격팀에서 사이트 진입 전 나는?",["먼저 들어간다","스킬로 진입을 지원한다","팀원 뒤에서 교전을 준비한다","적의 위치와 함정을 확인한다"]],
+["수비팀에서 가장 선호하는 방식은?",["다른 위치에서 기습한다","사이트 입구를 단단히 지킨다","팀원과 빠르게 합류한다","정보를 얻고 적의 진입을 방해한다"]],
+["팀원이 위험에 빠졌다면?",["적을 먼저 제거한다","스킬로 팀원을 지원한다","팀원 쪽으로 빠르게 합류한다","상대의 위치를 파악해 역습한다"]],
+["내가 좋아하는 스킬 유형은?",["이동 및 돌진","연막과 시야 차단","회복과 보호","정찰과 함정"]],
+["적이 숨어 있을 때 나는?",["직접 밀고 들어간다","스킬을 사용해 안전하게 확인한다","팀원과 함께 진입한다","정보를 얻어 위치를 예측한다"]],
+["가장 선호하는 전투 거리는?",["중거리","근거리","장거리","상황에 따라 다르게"]],
+["내가 가장 싫어하는 상황은?",["적 위치를 모르는 상황","팀과 떨어져 있는 상황","도망갈 길이 없는 상황","전략 없이 무작정 싸우는 상황"]],
+["라운드에서 가장 중요하게 생각하는 것은?",["개인 킬과 피지컬","팀워크와 지원","생존과 안정적인 운영","정보와 전략"]],
+["내가 선호하는 이동 방식은?",["빠른 대시","천천히 안전하게 이동","팀원과 함께 움직이기","예상 밖 경로로 이동"]],
+["상대가 나보다 실력이 좋아 보인다면?",["허점을 찾아 공격한다","팀원과 협력해 상대한다","안전하게 기회를 기다린다","전략을 바꿔 혼란을 준다"]],
+["내가 가장 자신 있는 부분은?",["에임과 반응속도","팀원 지원과 판단","위치 선정과 생존","상황 판단과 심리전"]],
+["마지막으로 내가 원하는 요원의 특징은?",["화려하고 공격적인 요원","팀을 돕는 든든한 요원","침착하고 안정적인 요원","전략적이고 변칙적인 요원"]]
+];
+const agents = {
+"제트":{line:"바람처럼 먼저 길을 열고, 빠른 판단으로 교전을 자기 무대로 만드는 요원이에요.",desc:"주저 없이 진입하고 중거리 교전을 정면으로 풀어가려는 흐름은 제트의 날렵한 돌파와 잘 맞아요. 기회를 포착하면 먼저 압박하고, 에임과 반응으로 열린 공간을 자기 편에 유리하게 바꾸는 타입이죠. 빠르게 흔들고 결정적인 순간에는 침착하게 마무리하는 플레이가 어울립니다.",traits:["빠른 진입","에임과 반응","과감한 교전"],quote:"틈이 보이면, 바람보다 먼저 지나간다."},
+"레이즈":{line:"폭발적인 진입과 영리한 교란으로 상대의 흐름을 흔드는 요원이에요.",desc:"먼저 공간을 열고 교전의 속도를 높이는 스타일이에요. 과감한 진입과 강한 화력으로 상대를 압박하고, 예상 밖의 움직임으로 라운드의 흐름을 바꾸는 플레이가 잘 맞습니다.",traits:["공격적인 진입","폭발적인 교전","변칙 플레이"],quote:"길은 내가 열게, 마무리도 내가 맡지."},
+"브림스톤":{line:"팀이 움직일 길을 만들고, 계획적인 운영으로 승리를 이끄는 요원이에요.",desc:"팀 전체의 흐름을 생각하고 필요한 순간 지원하는 스타일이에요. 안정적인 판단과 전략적인 스킬 활용으로 팀이 유리한 상황을 만들 때 강점을 발휘합니다.",traits:["전략적인 운영","팀 지원","안정감"],quote:"계획대로 움직이면 승리는 가까워진다."},
+"세이지":{line:"팀원을 지키고 위기에서 팀을 다시 일으키는 든든한 요원이에요.",desc:"혼자 빛나기보다 팀 전체가 오래 살아남고 함께 승리하는 데 보람을 느끼는 스타일이에요. 침착한 판단과 지원 능력이 잘 어울립니다.",traits:["팀워크","보호와 지원","침착함"],quote:"팀이 살아야 라운드도 살아난다."},
+"소바":{line:"정보를 먼저 파악하고 정확한 판단으로 팀의 길을 여는 요원이에요.",desc:"상대의 위치와 움직임을 파악한 뒤 유리한 싸움을 만드는 스타일이에요. 무작정 진입하기보다 정보를 바탕으로 계획을 세우는 플레이가 잘 맞습니다.",traits:["정보 수집","정확한 판단","전략"],quote:"보이지 않는 것도 읽어낸다."},
+"사이퍼":{line:"상대의 움직임을 읽고 함정과 정보로 전장을 설계하는 요원이에요.",desc:"상대가 어디로 움직일지 예측하고 빈틈을 찾아내는 데 강점이 있는 스타일이에요. 직접 돌진하기보다 정보를 쌓아 상대의 선택지를 줄이는 플레이가 어울립니다.",traits:["심리전","함정과 감시","전장 통제"],quote:"모든 움직임에는 흔적이 남는다."},
+"오멘":{line:"예상 밖의 위치에서 나타나 전장의 흐름을 뒤집는 요원이에요.",desc:"상대가 예상하지 못한 각도와 타이밍을 활용하는 변칙적인 플레이가 잘 맞아요. 상황을 읽고 순간적으로 위치를 바꾸며 기회를 만드는 스타일입니다.",traits:["기습","변칙 전략","교란"],quote:"그들이 보는 곳에 내가 있을 필요는 없다."},
+"킬조이":{line:"장비와 준비된 전략으로 공간을 지키고 상대의 움직임을 제한하는 요원이에요.",desc:"미리 준비한 장치와 꼼꼼한 운영으로 팀에 안정감을 주는 스타일이에요. 상대의 진입을 예측하고 유리한 위치를 만드는 플레이가 어울립니다.",traits:["준비성","지역 방어","전략"],quote:"준비는 배신하지 않아."}
+};
+let index=0, answers=Array(20).fill(null);
+function start(){document.getElementById('intro').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render()}
+function render(){
+ const [q,opts]=questions[index];document.getElementById('counter').textContent=`QUESTION ${index+1} / 20`;
+ document.getElementById('pct').textContent=`${Math.round((index+1)/20*100)}%`;
+ document.getElementById('bar').style.width=`${(index+1)/20*100}%`;
+ document.getElementById('question').textContent=q;
+ const box=document.getElementById('options');box.innerHTML='';
+ opts.forEach((o,i)=>{const b=document.createElement('button');b.className='option'+(answers[index]===i?' selected':'');b.textContent=o;b.onclick=()=>{answers[index]=i;render()};box.appendChild(b)});
+ document.getElementById('prev').disabled=index===0;
+ document.getElementById('next').disabled=answers[index]===null;
+ document.getElementById('next').textContent=index===19?'결과 보기':'다음 문제';
+}
+function move(d){if(d===1&&answers[index]===null)return;if(index===19&&d===1){showResult();return}index=Math.max(0,Math.min(19,index+d));render()}
+function showResult(){
+ let scores={"제트":0,"레이즈":0,"브림스톤":0,"세이지":0,"소바":0,"사이퍼":0,"오멘":0,"킬조이":0};
+ const map=[["제트","세이지","브림스톤","소바"],["레이즈","세이지","킬조이","오멘"],["브림스톤","레이즈","세이지","소바"],["레이즈","킬조이","세이지","오멘"],["레이즈","세이지","제트","소바"],["제트","브림스톤","소바","레이즈"],["오멘","제트","킬조이","사이퍼"],["레이즈","브림스톤","세이지","소바"],["제트","브림스톤","세이지","소바"],["오멘","킬조이","세이지","사이퍼"],["레이즈","세이지","제트","소바"],["제트","브림스톤","세이지","사이퍼"],["레이즈","브림스톤","세이지","소바"],["제트","레이즈","소바","오멘"],["소바","세이지","킬조이","브림스톤"],["제트","세이지","킬조이","소바"],["제트","킬조이","세이지","오멘"],["소바","세이지","브림스톤","오멘"],["제트","세이지","킬조이","소바"],["레이즈","세이지","브림스톤","오멘"]];
+ answers.forEach((a,i)=>{if(a!==null)scores[map[i][a]]+=1});
+ const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);const winner=sorted[0][0],data=agents[winner];
+ document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');
+ document.getElementById('agent').textContent=winner;document.getElementById('tagline').textContent=data.line;
+ document.getElementById('description').innerHTML=`<div class="resultbox"><p>${data.desc}</p><p><b>“${data.quote}”</b></p></div>`;
+ document.getElementById('traits').innerHTML=data.traits.map(t=>`<span class="tag">${t}</span>`).join('');
+ window.currentResult=winner;
+}
+function restart(){answers=Array(20).fill(null);index=0;document.getElementById('result').classList.add('hidden');document.getElementById('intro').classList.remove('hidden')}
+async function share(){const text=`나에게 맞는 발로란트 요원은 ${window.currentResult}!`;if(navigator.share){try{await navigator.share({title:'발로란트 요원 테스트 결과',text,url:location.href})}catch(e){}}else if(navigator.clipboard){await navigator.clipboard.writeText(text+' '+location.href);alert('결과 문구와 링크를 복사했어요!')}else{alert(text)}}
+</script>
+</body></html>
